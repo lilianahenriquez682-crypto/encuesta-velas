@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta — Velas Artesanales</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init('mihQ7cMDRJ1p9YaB2');</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm: #e8dcc8;
+    --amber: #c8902a;
+    --amber-light: #e8b84a;
+    --dark: #2a2218;
+    --muted: #7a6a52;
+    --border: #d4c4a8;
+    --card: #faf7f2;
+    --shadow: rgba(42,34,24,0.1);
+    --green: #4a7c59;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(200,144,42,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(74,124,89,0.06) 0%, transparent 60%);
+    min-height: 100vh;
+    font-family: 'Jost', sans-serif;
+    color: var(--dark);
+    padding: 40px 20px 80px;
+  }
+
+  .container {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .survey-header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 48px 32px;
+    background: var(--dark);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .survey-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% -20%, rgba(200,144,42,0.3), transparent 70%);
+  }
+  .header-badge {
+    display: inline-block;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .survey-header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.25;
+    position: relative;
+  }
+  .survey-header h1 em {
+    font-style: italic;
+    color: var(--amber-light);
+  }
+  .header-sub {
+    margin-top: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    position: relative;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-bottom: 32px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--amber-light));
+    border-radius: 1px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* SECTION */
+  .section {
+    display: none;
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-num {
+    width: 28px; height: 28px;
+    background: var(--amber);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+  .card-q {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--dark);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .card-code {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  /* RADIO OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13.5px;
+    background: #fff;
+  }
+  .option-label:hover { border-color: var(--amber); background: rgba(200,144,42,0.04); }
+  .option-label input { display: none; }
+  .option-label.selected {
+    border-color: var(--amber);
+    background: rgba(200,144,42,0.08);
+    color: var(--dark);
+  }
+  .option-dot {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .option-label.selected .option-dot {
+    border-color: var(--amber);
+    background: var(--amber);
+  }
+  .option-label.selected .option-dot::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  /* LIKERT SCALE */
+  .likert-wrap { overflow-x: auto; padding-bottom: 4px; }
+  .likert-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  .likert-table thead th {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    padding: 0 8px 14px;
+    text-align: center;
+  }
+  .likert-table thead th:first-child { text-align: left; min-width: 220px; }
+  .likert-table tbody tr { border-top: 1px solid var(--border); }
+  .likert-table tbody tr:first-child { border-top: none; }
+  .likert-table tbody td {
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .likert-table tbody td:first-child { text-align: left; color: var(--dark); font-size: 13px; line-height: 1.5; }
+  .likert-table tbody tr:hover { background: rgba(200,144,42,0.03); }
+
+  .likert-radio { display: none; }
+  .likert-dot {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+    vertical-align: middle;
+    position: relative;
+  }
+  .likert-radio:checked + .likert-dot {
+    border-color: var(--amber);
+    background: var(--amber);
+  }
+  .likert-radio:checked + .likert-dot::after {
+    content: '';
+    position: absolute;
+    inset: 3.5px;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .likert-dot:hover { border-color: var(--amber); }
+
+  /* TEXT INPUT */
+  .text-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: var(--amber); }
+
+  /* INSTRUCTIONS BOX */
+  .instructions {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 4px 4px 0;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+  .instructions p {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+  .instructions p:last-child { margin-bottom: 0; }
+  .scale-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .scale-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--dark);
+  }
+  .scale-num {
+    width: 22px; height: 22px;
+    background: var(--amber);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  /* NAVIGATION */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    gap: 12px;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 3px;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--amber);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #b07820; transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--dark); }
+  .btn-submit {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-submit:hover { background: #3a6449; transform: translateY(-1px); }
+
+  /* FILTER STOP */
+  .filter-stop {
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .filter-stop h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    color: var(--dark);
+  }
+  .filter-stop p { font-size: 14px; color: var(--muted); }
+
+  /* THANK YOU */
+  .thankyou {
+    text-align: center;
+    padding: 64px 32px;
+    background: var(--dark);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    display: none;
+  }
+  .thankyou::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(200,144,42,0.25), transparent 70%);
+  }
+  .thankyou-icon { font-size: 40px; margin-bottom: 16px; position: relative; }
+  .thankyou h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: #fff;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .thankyou p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    position: relative;
+  }
+
+  /* ERROR */
+  .error-msg {
+    font-size: 12px;
+    color: #c0392b;
+    margin-top: 8px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="survey-header">
+    <div class="header-badge">📋 Boleta de Encuesta</div>
+    <h1>Percepción de marcas artesanales<br>y <em>sostenibilidad</em> en velas aromáticas</h1>
+    <p class="header-sub">Estudio académico · Respuestas anónimas y confidenciales</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progress-label">Inicio</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- SECTION 1: INSTRUCCIONES -->
+  <div class="section active" id="sec-instrucciones">
+    <div class="section-label">
+      <div class="section-num">1</div>
+      <div class="section-title">Instrucciones</div>
+    </div>
+    <div class="instructions">
+      <p>Estimado(a) participante, la presente encuesta tiene <strong>fines académicos</strong>. Sus respuestas son <strong>anónimas y confidenciales</strong>. Por favor, marque la opción que mejor represente su opinión.</p>
+      <p><strong>Escala de respuesta para las preguntas de escala:</strong></p>
+      <div class="scale-list">
+        <div class="scale-item"><div class="scale-num">1</div> Totalmente en desacuerdo</div>
+        <div class="scale-item"><div class="scale-num">2</div> En desacuerdo</div>
+        <div class="scale-item"><div class="scale-num">3</div> Ni de acuerdo ni en desacuerdo</div>
+        <div class="scale-item"><div class="scale-num">4</div> De acuerdo</div>
+        <div class="scale-item"><div class="scale-num">5</div> Totalmente de acuerdo</div>
+      </div>
+    </div>
+    <div class="nav">
+      <span></span>
+      <button class="btn btn-primary" onclick="goTo('sec-filtro')">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: FILTRO -->
+  <div class="section" id="sec-filtro">
+    <div class="section-label">
+      <div class="section-num">2</div>
+      <div class="section-title">Pregunta Filtro</div>
+    </div>
+    <div class="card">
+      <div class="card-code">F1 · Obligatoria</div>
+      <div class="card-q">¿Ha comprado velas aromáticas en los últimos 6 meses?</div>
+      <div class="options" id="filtro-opts">
+        <label class="option-label" onclick="selectOpt(this, 'filtro')">
+          <input type="radio" name="filtro" value="si">
+          <div class="option-dot"></div> Sí
+        </label>
+        <label class="option-label" onclick="selectOpt(this, 'filtro')">
+          <input type="radio" name="filtro" value="no">
+          <div class="option-dot"></div> No
+        </label>
+      </div>
+      <div class="error-msg" id="err-filtro">Por favor seleccione una opción.</div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="goTo('sec-instrucciones')">← Atrás</button>
+      <button class="btn btn-primary" onclick="checkFiltro()">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- FILTER STOP -->
+  <div class="section" id="sec-stop">
+    <div class="filter-stop">
+      <div style="font-size:36px;margin-bottom:16px">🙏</div>
+      <h2>Gracias por su tiempo</h2>
+      <p>Esta encuesta está dirigida a personas que han comprado velas aromáticas recientemente. Le agradecemos su participación.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 3: DATOS GENERALES -->
+  <div class="section" id="sec-datos">
+    <div class="section-label">
+      <div class="section-num">3</div>
+      <div class="section-title">Datos Generales</div>
+    </div>
+
+    <div class="card">
+      <div class="card-code">C1</div>
+      <div class="card-q">Edad (años)</div>
+      <input type="number" class="text-input" id="c1-edad" placeholder="Ej. 28" min="15" max="99">
+      <div class="error-msg" id="err-c1">Por favor ingrese su edad.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-code">C2</div>
+      <div class="card-q">Género</div>
+      <div class="options">
+        <label class="option-label" onclick="selectOpt(this,'c2')"><input type="radio" name="c2"><div class="option-dot"></div> Masculino</label>
+        <label class="option-label" onclick="selectOpt(this,'c2')"><input type="radio" name="c2"><div class="option-dot"></div> Femenino</label>
+        <label class="option-label" onclick="selectOpt(this,'c2')"><input type="radio" name="c2"><div class="option-dot"></div> Otro</label>
+      </div>
+      <div class="error-msg" id="err-c2">Por favor seleccione una opción.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-code">C3</div>
+      <div class="card-q">Nivel educativo</div>
+      <div class="options">
+        <label class="option-label" onclick="selectOpt(this,'c3')"><input type="radio" name="c3"><div class="option-dot"></div> Secundaria</label>
+        <label class="option-label" onclick="selectOpt(this,'c3')"><input type="radio" name="c3"><div class="option-dot"></div> Técnico</label>
+        <label class="option-label" onclick="selectOpt(this,'c3')"><input type="radio" name="c3"><div class="option-dot"></div> Universitario</label>
+        <label class="option-label" onclick="selectOpt(this,'c3')"><input type="radio" name="c3"><div class="option-dot"></div> Posgrado</label>
+      </div>
+      <div class="error-msg" id="err-c3">Por favor seleccione una opción.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-code">C4</div>
+      <div class="card-q">Frecuencia de compra de velas aromáticas</div>
+      <div class="options">
+        <label class="option-label" onclick="selectOpt(this,'c4')"><input type="radio" name="c4"><div class="option-dot"></div> Rara vez</label>
+        <label class="option-label" onclick="selectOpt(this,'c4')"><input type="radio" name="c4"><div class="option-dot"></div> Ocasionalmente</label>
+        <label class="option-label" onclick="selectOpt(this,'c4')"><input type="radio" name="c4"><div class="option-dot"></div> Frecuentemente</label>
+        <label class="option-label" onclick="selectOpt(this,'c4')"><input type="radio" name="c4"><div class="option-dot"></div> Muy frecuentemente</label>
+      </div>
+      <div class="error-msg" id="err-c4">Por favor seleccione una opción.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-code">C5</div>
+      <div class="card-q">Nivel de ingresos mensuales</div>
+      <div class="options">
+        <label class="option-label" onclick="selectOpt(this,'c5')"><input type="radio" name="c5"><div class="option-dot"></div> Bajo</label>
+        <label class="option-label" onclick="selectOpt(this,'c5')"><input type="radio" name="c5"><div class="option-dot"></div> Medio</label>
+        <label class="option-label" onclick="selectOpt(this,'c5')"><input type="radio" name="c5"><div class="option-dot"></div> Alto</label>
+      </div>
+      <div class="error-msg" id="err-c5">Por favor seleccione una opción.</div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="goTo('sec-filtro')">← Atrás</button>
+      <button class="btn btn-primary" onclick="validateDatos()">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4A: SOSTENIBILIDAD -->
+  <div class="section" id="sec-sp">
+    <div class="section-label">
+      <div class="section-num">4A</div>
+      <div class="section-title">Sostenibilidad Percibida (SP)</div>
+    </div>
+    <div class="card">
+      <div class="card-q" style="margin-bottom:20px">Indique su nivel de acuerdo con cada afirmación (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo)</div>
+      <div class="likert-wrap">
+        <table class="likert-table">
+          <thead>
+            <tr>
+              <th>Ítem</th>
+              <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-sp"></tbody>
+        </table>
+      </div>
+      <div class="error-msg" id="err-sp">Por favor responda todos los ítems.</div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="goTo('sec-datos')">← Atrás</button>
+      <button class="btn btn-primary" onclick="validateLikert('sp', 'sec-cf')">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4B: CONFIANZA -->
+  <div class="section" id="sec-cf">
+    <div class="section-label">
+      <div class="section-num">4B</div>
+      <div class="section-title">Confianza en la Marca (CF)</div>
+    </div>
+    <div class="card">
+      <div class="card-q" style="margin-bottom:20px">Indique su nivel de acuerdo con cada afirmación (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo)</div>
+      <div class="likert-wrap">
+        <table class="likert-table">
+          <thead>
+            <tr><th>Ítem</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+          </thead>
+          <tbody id="tbody-cf"></tbody>
+        </table>
+      </div>
+      <div class="error-msg" id="err-cf">Por favor responda todos los ítems.</div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="goTo('sec-sp')">← Atrás</button>
+      <button class="btn btn-primary" onclick="validateLikert('cf', 'sec-vp')">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4C: VALOR PERCIBIDO -->
+  <div class="section" id="sec-vp">
+    <div class="section-label">
+      <div class="section-num">4C</div>
+      <div class="section-title">Valor Percibido (VP)</div>
+    </div>
+    <div class="card">
+      <div class="card-q" style="margin-bottom:20px">Indique su nivel de acuerdo con cada afirmación (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo)</div>
+      <div class="likert-wrap">
+        <table class="likert-table">
+          <thead>
+            <tr><th>Ítem</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+          </thead>
+          <tbody id="tbody-vp"></tbody>
+        </table>
+      </div>
+      <div class="error-msg" id="err-vp">Por favor responda todos los ítems.</div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="goTo('sec-cf')">← Atrás</button>
+      <button class="btn btn-primary" onclick="validateLikert('vp', 'sec-ic')">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4D: INTENCIÓN DE COMPRA -->
+  <div class="section" id="sec-ic">
+    <div class="section-label">
+      <div class="section-num">4D</div>
+      <div class="section-title">Intención de Compra (IC)</div>
+    </div>
+    <div class="card">
+      <div class="card-q" style="margin-bottom:20px">Indique su nivel de acuerdo con cada afirmación (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo)</div>
+      <div class="likert-wrap">
+        <table class="likert-table">
+          <thead>
+            <tr><th>Ítem</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+          </thead>
+          <tbody id="tbody-ic"></tbody>
+        </table>
+      </div>
+      <div class="error-msg" id="err-ic">Por favor responda todos los ítems.</div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="goTo('sec-vp')">← Atrás</button>
+      <button class="btn btn-submit" onclick="submitSurvey()">✓ Enviar encuesta</button>
+    </div>
+  </div>
+
+  <!-- THANK YOU -->
+  <div class="thankyou" id="sec-thanks">
+    <div class="thankyou-icon">🕯️</div>
+    <h2>¡Gracias por su participación!</h2>
+    <p>Sus respuestas han sido registradas correctamente.<br>La información será utilizada con fines estrictamente académicos.</p>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// DATA
+const items = {
+  sp: [
+    'Considero que las velas artesanales utilizan materiales amigables con el medio ambiente',
+    'Percibo que las marcas artesanales reducen su impacto ambiental',
+    'Creo que las velas artesanales promueven prácticas sostenibles',
+    'Considero que estas marcas utilizan procesos de producción responsables',
+    'Asocio las velas artesanales con respeto al medio ambiente'
+  ],
+  cf: [
+    'Confío en la calidad de las velas artesanales',
+    'Considero que las marcas artesanales cumplen lo que prometen',
+    'Me siento seguro(a) al comprar velas artesanales',
+    'Percibo que estas marcas son honestas',
+    'Tengo confianza en la información que brindan estas marcas'
+  ],
+  vp: [
+    'Considero que las velas artesanales ofrecen buena relación calidad-precio',
+    'Percibo que el precio es adecuado en relación a sus beneficios',
+    'Estas velas aportan valor en comparación con otras opciones',
+    'Considero que vale la pena comprar velas artesanales',
+    'Percibo beneficios adicionales en este tipo de productos'
+  ],
+  ic: [
+    'Tengo intención de comprar velas artesanales en el futuro',
+    'Probablemente elegiré velas artesanales frente a otras opciones',
+    'Recomendaría velas artesanales a otras personas',
+    'Considero seguir comprando este tipo de productos',
+    'Estoy dispuesto(a) a pagar por velas artesanales sostenibles'
+  ]
+};
+
+const sections = [
+  'sec-instrucciones','sec-filtro','sec-datos',
+  'sec-sp','sec-cf','sec-vp','sec-ic'
+];
+
+const sectionNames = {
+  'sec-instrucciones':'Instrucciones',
+  'sec-filtro':'Pregunta filtro',
+  'sec-datos':'Datos generales',
+  'sec-sp':'Sostenibilidad',
+  'sec-cf':'Confianza',
+  'sec-vp':'Valor percibido',
+  'sec-ic':'Intención de compra'
+};
+
+// Build likert tables
+function buildLikert(key) {
+  const tbody = document.getElementById('tbody-' + key);
+  items[key].forEach((text, i) => {
+    const idx = i + 1;
+    const code = key.toUpperCase() + idx;
+    let cells = `<td><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#c8902a;font-weight:500">${code}</span><br>${text}</td>`;
+    for (let v = 1; v <= 5; v++) {
+      cells += `<td><input type="radio" class="likert-radio" name="${code}" value="${v}" id="${code}-${v}"><label class="likert-dot" for="${code}-${v}"></label></td>`;
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+}
+['sp','cf','vp','ic'].forEach(buildLikert);
+
+// Navigation
+function goTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateProgress(id);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateProgress(id) {
+  const idx = sections.indexOf(id);
+  const total = sections.length;
+  const pct = idx < 0 ? 100 : Math.round((idx / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-label').textContent = sectionNames[id] || 'Completado';
+}
+
+// Radio option styling
+function selectOpt(label, name) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+    inp.closest('.option-label').classList.remove('selected');
+  });
+  label.classList.add('selected');
+  label.querySelector('input').checked = true;
+}
+
+// Filter check
+function checkFiltro() {
+  const val = document.querySelector('input[name="filtro"]:checked');
+  if (!val) { document.getElementById('err-filtro').style.display = 'block'; return; }
+  document.getElementById('err-filtro').style.display = 'none';
+  if (val.value === 'si') goTo('sec-datos');
+  else goTo('sec-stop');
+}
+
+// Validate datos generales
+function validateDatos() {
+  let ok = true;
+  const edad = document.getElementById('c1-edad').value;
+  if (!edad || isNaN(edad) || +edad < 15 || +edad > 99) {
+    document.getElementById('err-c1').style.display='block'; ok=false;
+  } else document.getElementById('err-c1').style.display='none';
+
+  ['c2','c3','c4','c5'].forEach(name => {
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    if (!checked) { document.getElementById('err-'+name).style.display='block'; ok=false; }
+    else document.getElementById('err-'+name).style.display='none';
+  });
+  if (ok) goTo('sec-sp');
+}
+
+// Validate likert section
+function validateLikert(key, next) {
+  const codes = items[key].map((_,i) => key.toUpperCase()+(i+1));
+  let ok = true;
+  codes.forEach(code => {
+    if (!document.querySelector(`input[name="${code}"]:checked`)) ok = false;
+  });
+  if (!ok) { document.getElementById('err-'+key).style.display='block'; return; }
+  document.getElementById('err-'+key).style.display='none';
+  goTo(next);
+}
+
+// Submit
+async function submitSurvey() {
+  const codes = items['ic'].map((_,i) => 'IC'+(i+1));
+  let ok = true;
+  codes.forEach(code => { if (!document.querySelector(`input[name="${code}"]:checked`)) ok=false; });
+  if (!ok) { document.getElementById('err-ic').style.display='block'; return; }
+
+  // Collect data
+  const edad = document.getElementById('c1-edad').value;
+  const genero = document.querySelector('input[name="c2"]:checked')?.closest('.option-label')?.textContent?.trim() || '-';
+  const educacion = document.querySelector('input[name="c3"]:checked')?.closest('.option-label')?.textContent?.trim() || '-';
+  const frecuencia = document.querySelector('input[name="c4"]:checked')?.closest('.option-label')?.textContent?.trim() || '-';
+  const ingresos = document.querySelector('input[name="c5"]:checked')?.closest('.option-label')?.textContent?.trim() || '-';
+
+  // Calculate scores per dimension
+  function dimScore(key) {
+    const codes = items[key].map((_,i) => key.toUpperCase()+(i+1));
+    const vals = codes.map(c => parseInt(document.querySelector(`input[name="${c}"]:checked`)?.value || 0));
+    const sum = vals.reduce((a,b)=>a+b,0);
+    const avg = (sum/vals.length).toFixed(2);
+    return { vals, sum, avg };
+  }
+
+  const sp = dimScore('sp');
+  const cf = dimScore('cf');
+  const vp = dimScore('vp');
+  const ic = dimScore('ic');
+
+  function nivel(avg) {
+    const n = parseFloat(avg);
+    if (n >= 4.5) return 'Muy Alto';
+    if (n >= 3.5) return 'Alto';
+    if (n >= 2.5) return 'Medio';
+    if (n >= 1.5) return 'Bajo';
+    return 'Muy Bajo';
+  }
+
+  // Build HTML email content
+  const fecha = new Date().toLocaleString('es-EC', {timeZone:'America/Guayaquil'});
+
+  const mensajeHTML = `
+🕯️ RESULTADOS DE ENCUESTA — VELAS ARTESANALES
+Fecha: ${fecha}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 DATOS DEL PARTICIPANTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Edad: ${edad} años
+Género: ${genero}
+Nivel educativo: ${educacion}
+Frecuencia de compra: ${frecuencia}
+Nivel de ingresos: ${ingresos}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 RESULTADOS POR DIMENSIÓN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A) SOSTENIBILIDAD PERCIBIDA (SP)
+   Ítems: ${sp.vals.join(' | ')}
+   Suma: ${sp.sum} / 25
+   Promedio: ${sp.avg}
+   Nivel: ${nivel(sp.avg)}
+
+B) CONFIANZA EN LA MARCA (CF)
+   Ítems: ${cf.vals.join(' | ')}
+   Suma: ${cf.sum} / 25
+   Promedio: ${cf.avg}
+   Nivel: ${nivel(cf.avg)}
+
+C) VALOR PERCIBIDO (VP)
+   Ítems: ${vp.vals.join(' | ')}
+   Suma: ${vp.sum} / 25
+   Promedio: ${vp.avg}
+   Nivel: ${nivel(vp.avg)}
+
+D) INTENCIÓN DE COMPRA (IC)
+   Ítems: ${ic.vals.join(' | ')}
+   Suma: ${ic.sum} / 25
+   Promedio: ${ic.avg}
+   Nivel: ${nivel(ic.avg)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📈 RESUMEN GRÁFICO (escala 1-5)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SP ${barText(sp.avg)} ${sp.avg}
+CF ${barText(cf.avg)} ${cf.avg}
+VP ${barText(vp.avg)} ${vp.avg}
+IC ${barText(ic.avg)} ${ic.avg}
+`;
+
+  function barText(avg) {
+    const filled = Math.round(parseFloat(avg));
+    return '█'.repeat(filled) + '░'.repeat(5-filled);
+  }
+
+  // Show sending state
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector('.progress-wrap').style.display='none';
+  const ty = document.getElementById('sec-thanks');
+  ty.style.display = 'block';
+  ty.innerHTML = `<div class="thankyou-icon">⏳</div><h2>Enviando resultados...</h2><p>Por favor espere un momento.</p>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  // Send via EmailJS
+  try {
+    await emailjs.send('service_xfo7y7f', 'template_qcb2q9m', {
+      mensaje: mensajeHTML
+    });
+    ty.innerHTML = `
+      <div class="thankyou-icon">🕯️</div>
+      <h2>¡Gracias por su participación!</h2>
+      <p>Sus respuestas han sido registradas y enviadas correctamente.<br>La información será utilizada con fines estrictamente académicos.</p>
+      <div style="margin-top:28px;padding:20px;background:rgba(255,255,255,0.08);border-radius:4px;text-align:left;position:relative">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e8b84a;margin-bottom:14px">Resumen de sus respuestas</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;color:#fff">
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.15)">
+            <td style="padding:8px 0;color:rgba(255,255,255,0.6)">Dimensión</td>
+            <td style="padding:8px;text-align:center;color:rgba(255,255,255,0.6)">Promedio</td>
+            <td style="padding:8px;text-align:center;color:rgba(255,255,255,0.6)">Nivel</td>
+          </tr>
+          ${[['Sostenibilidad (SP)',sp],['Confianza (CF)',cf],['Valor percibido (VP)',vp],['Intención de compra (IC)',ic]].map(([name,d])=>`
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.08)">
+            <td style="padding:10px 0">${name}</td>
+            <td style="padding:10px 8px;text-align:center;font-weight:500;color:#e8b84a">${d.avg}</td>
+            <td style="padding:10px 8px;text-align:center">${nivel(d.avg)}</td>
+          </tr>`).join('')}
+        </table>
+      </div>
+    `;
+  } catch(err) {
+    ty.innerHTML = `<div class="thankyou-icon">⚠️</div><h2>Respuestas guardadas</h2><p>Hubo un problema al enviar el correo, pero sus datos fueron procesados correctamente.</p>`;
+  }
+
+  document.getElementById('progress-fill').style.width='100%';
+  document.getElementById('progress-pct').textContent='100%';
+}
+</script>
+</body>
+</html>

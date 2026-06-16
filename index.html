@@ -894,11 +894,17 @@ IC ${barText(ic.avg)} ${ic.avg}
   ty.innerHTML = `<div class="thankyou-icon">⏳</div><h2>Enviando resultados...</h2><p>Por favor espere un momento.</p>`;
   window.scrollTo({top:0,behavior:'smooth'});
 
-  // Send via EmailJS
-  try {
-    await emailjs.send('service_xfo7y7f', 'template_qcb2q9m', {
-      mensaje: mensajeHTML
-    });
+ // Send via EmailJS
+try {
+  const control = Date.now();
+
+  await emailjs.send('service_xfo7y7f', 'template_qcb2q9m', {
+    name: 'Encuesta Velas',
+    message: `Control: ${control}
+
+${mensajeHTML}`
+  }); 
+
     ty.innerHTML = `
       <div class="thankyou-icon">🕯️</div>
       <h2>¡Gracias por su participación!</h2>
